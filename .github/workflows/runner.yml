@@ -1,0 +1,38 @@
+name: Compilar corretor C#
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ["runner/**", ".github/workflows/runner.yml"]
+
+permissions:
+  contents: write
+
+jobs:
+  compilar:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 10.0.x
+      - name: Publicar para o navegador
+        run: |
+          dotnet publish runner/Runner.csproj -c Release -o saida
+          find saida -name "*.br" -delete
+          find saida -name "*.gz" -delete
+          find saida -name "*.pdb" -delete
+          du -sh saida/wwwroot/_framework
+          ls -S -l saida/wwwroot/_framework | head -40
+      - name: Guardar em public/runner
+        run: |
+          rm -rf public/runner/_framework
+          mkdir -p public/runner
+          cp -r saida/wwwroot/_framework public/runner/_framework
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A public/runner
+          git diff --cached --quiet || git commit -m "Atualiza o corretor C# compilado"
+          git pull --rebase origin main
+          git push

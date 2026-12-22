@@ -1,0 +1,105 @@
+using System.Diagnostics;
+using System.Reflection;
+using System.Text.Json.Nodes;
+
+namespace MeusEstudos;
+
+/// <summary>
+/// Estima como o tempo cresce: roda o método com entradas cada vez maiores e
+/// compara os tempos. Se dobrar a entrada dobra o tempo, o expoente é perto de 1.
+/// </summary>
+public static class Escalas
+{
+    private static readonly Dictionary<string, Func<int, object[]>> Geradores = new()
+    {
+        ["distintos"] = n => [Embaralhado(n)],
+        ["distintosAlvoImpossivel"] = n => [Embaralhado(n), -5],
+        ["ordenadoAlvoFim"] = n => [Ordenado(n), 2 * n - 1],
+        ["ordenadoAusente"] = n => [Ordenado(n), n + 1],
+        ["positivos"] = n => [Aleatorio(n, 1, 100)],
+        ["comZeros"] = n => [Aleatorio(n, 0, 3)],
+        ["maioria"] = n => [Enumerable.Range(0, n).Select(i => i % 2 == 0 || i == 1 ? 7 : i).ToArray()],
+        ["faltante"] = n => [Embaralhado(n + 1).Where(x => x != n / 2).ToArray()],
+        ["somaK"] = n => [Aleatorio(n, 1, 9), -1],
+        ["topK"] = n => [Aleatorio(n, 0, n), 5],
+        ["maiorK"] = n => [Embaralhado(n), n / 2 + 1],
+        ["decrescente"] = n => [Enumerable.Range(0, n).Select(i => n - i).ToArray()],
+        ["texto"] = n => [new string('a', n / 2) + new string('b', n - n / 2)],
+        ["textoVariado"] = n => [new string(Enumerable.Range(0, n).Select(i => (char)(33 + i % 90)).ToArray())],
+        ["palindromo"] = n => [new string('a', n)],
+        ["parenteses"] = n => [new string('(', n / 2) + new string(')', n / 2)],
+        ["anagramas"] = n => [new string('a', n / 2) + new string('b', n / 2), new string('b', n / 2) + new string('a', n / 2)],
+        ["subsequencia"] = n => [new string('a', n / 2), new string('b', n / 2) + new string('a', n / 2)],
+        ["intervalos"] = n => [Embaralhado(n).Select(i => new[] { i * 3, i * 3 + 1 }).ToArray()],
+        ["degraus"] = n => [Math.Min(n, 40)],
+        ["palavras"] = n => [Enumerable.Range(0, n).Select(i => "p" + Convert.ToString(i, 8)).ToArray()]
+    };
+
+    private static int[] Embaralhado(int n)
+    {
+        var a = Enumerable.Range(0, n).ToArray();
+        new Random(7).Shuffle(a);
+        return a;
+    }
+    private static int[] Ordenado(int n) => Enumerable.Range(0, n).Select(i => i * 2).ToArray();
+    private static int[] Aleatorio(int n, int min, int max)
+    {
+        var r = new Random(11);
+        return Enumerable.Range(0, n).Select(_ => r.Next(min, max)).ToArray();
+    }
+
+    public static JsonObject? Medir(string id, Type tipo, MethodInfo m)
+    {
+        if (!Geradores.TryGetValue(id, out var gerar)) return null;
+        Console.SetOut(TextWriter.Null);
+        var pontos = new List<(int N, double Ms)>();
+        var total = Stopwatch.StartNew();
+        try
+        {
+            Tempo(gerar, tipo, m, 64);
+            for (var n = 250; n <= 64_000; n *= 2)
+            {
+                var ms = Tempo(gerar, tipo, m, n);
+                pontos.Add((n, ms));
+                if (ms > 120 || total.ElapsedMilliseconds > 900) break;
+            }
+        }
+        catch { return null; }
+        if (pontos.Count < 3) return null;
+
+        // Só os últimos pontos contam: com entradas pequenas, o custo fixo engana.
+        var uso = pontos.TakeLast(Math.Min(4, pontos.Count)).ToList();
+        var expoente = Math.Log2(Math.Max(uso[^1].Ms, 1e-6) / Math.Max(uso[0].Ms, 1e-6)) / (uso.Count - 1);
+        var lista = new JsonArray();
+        foreach (var (n, ms) in pontos)
+            lista.Add((JsonNode)new JsonObject { ["n"] = n, ["ms"] = Math.Round(ms, 4) });
+        return new JsonObject
+        {
+            ["expoente"] = Math.Round(expoente, 2),
+            ["classe"] = expoente < 0.45 ? "constante" : expoente < 1.45 ? "linear" : expoente < 2.45 ? "quadratica" : "cubica",
+            ["pontos"] = lista
+        };
+    }
+
+    private static double Tempo(Func<int, object[]> gerar, Type tipo, MethodInfo m, int n)
+    {
+        var melhor = double.MaxValue;
+        for (var rodada = 0; rodada < 2; rodada++)
+        {
+            var repeticoes = 0;
+            var relogio = new Stopwatch();
+            while (relogio.Elapsed.TotalMilliseconds < 6 && repeticoes < 400)
+            {
+                var args = gerar(n);
+                var alvo = Activator.CreateInstance(tipo);
+                relogio.Start();
+                m.Invoke(alvo, args);
+                relogio.Stop();
+                repeticoes++;
+            }
+            melhor = Math.Min(melhor, relogio.Elapsed.TotalMilliseconds / repeticoes);
+            if (melhor > 60) break;
+        }
+        return melhor;
+    }
+}

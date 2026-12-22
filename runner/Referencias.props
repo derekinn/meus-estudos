@@ -1,0 +1,7 @@
+<Project>
+  <!-- Assemblies de referencia embutidos: e contra eles que o codigo do aluno compila. -->
+  <ItemGroup>
+    <RefNome Include="System.Runtime;System.Collections;System.Linq;System.Console;System.Collections.Concurrent;System.Collections.Immutable;System.Text.RegularExpressions;System.Runtime.Numerics;System.Memory;System.Threading;System.Threading.Tasks;System.Runtime.Extensions" />
+    <EmbeddedResource Include="@(RefNome->'$(RefPack)/%(Identity).dll')" LogicalName="ref/%(Filename).dll" />
+  </ItemGroup>
+</Project>
