@@ -8,7 +8,7 @@ import { promptRevisao } from '../lib/prompts.ts';
 import { avaliarSql, tabelas, type ResultadoSql, type Tabela } from '../lib/sql.ts';
 import { Editor, type ControleEditor } from '../ui/Editor.tsx';
 import { Erro } from '../ui/Moldura.tsx';
-import { Copiar, Dificuldade, Video } from '../ui/Partes.tsx';
+import { Copiar, Video } from '../ui/Partes.tsx';
 
 export default function PaginaDesafio() {
   const { id = '' } = useParams();
@@ -90,23 +90,24 @@ function Bancada({ d }: { d: Desafio }) {
     <div className="bancada">
       <title>{`${d.titulo} | Meus Estudos`}</title>
       <div className="enunciado">
-        <p className="trilho"><Link to="/desafios">Desafios</Link> <Dificuldade nivel={d.nivel} /> {d.assunto}</p>
+        <p className="volta"><Link to="/desafios">Desafios</Link>, {d.nivel === 'facil' ? 'fácil' : 'médio'}</p>
         <h1>{d.titulo}</h1>
-        {d.leetcode && <p className="origem">Baseado no problema {d.leetcode.numero} do LeetCode, <a href={`https://leetcode.com/problems/${d.leetcode.slug}/`} target="_blank" rel="noreferrer">{d.leetcode.nome}</a>.</p>}
         {d.enunciado.map((x) => <p key={x}>{x}</p>)}
 
         {d.tipo === 'csharp' ? (
           <>
-            <h2>Exemplos</h2>
             {d.casos.slice(0, d.visiveis).map((c, i) => <dl key={i} className="exemplo"><dt>Entrada</dt><dd>{entrada(d, c)}</dd><dt>Saída</dt><dd>{mostrar(c.esperado)}</dd></dl>)}
-            {d.meta && <p><strong>Meta de tempo:</strong> {d.meta === 'constante' ? 'O(log n)' : d.meta === 'linear' ? 'perto de O(n)' : 'O(n²)'}.</p>}
-          </>
+                      </>
         ) : <BancoDeDados d={d} />}
 
         <Dicas d={d} abertas={meu.dicas} />
-        <p>Conceito por trás: <Link to={`/trilha/${tema.id}`}>{tema.nome}</Link>.</p>
+        <details className="mais"><summary>Sobre este desafio</summary>
+          <p>Tema: <Link to={`/trilha/${tema.id}`}>{tema.nome}</Link>. Assunto: {d.assunto}.</p>
+          {d.tipo === 'csharp' && d.meta && <p>Tempo esperado: {d.meta === 'constante' ? 'O(log n)' : d.meta === 'linear' ? 'perto de O(n)' : 'O(n²)'}.</p>}
+          {d.leetcode && <p>Baseado no problema {d.leetcode.numero} do LeetCode, <a href={`https://leetcode.com/problems/${d.leetcode.slug}/`} target="_blank" rel="noreferrer">{d.leetcode.nome}</a>.</p>}
+        </details>
         {d.tipo === 'csharp' && d.video && meu.tentativas > 0 && (
-          <details className="solucao"><summary>Ver a explicação em vídeo</summary><p>O vídeo mostra a solução. Tente mais uma vez antes de abrir.</p><Video id={d.video} titulo={`${d.leetcode!.nome}, LeetCode ${d.leetcode!.numero}`} autor="NeetCode" idioma="en" /></details>
+          <details className="mais"><summary>Ver a solução em vídeo</summary><Video id={d.video} titulo={`${d.leetcode!.nome}, LeetCode ${d.leetcode!.numero}`} autor="NeetCode" idioma="en" /></details>
         )}
       </div>
 
@@ -114,12 +115,12 @@ function Bancada({ d }: { d: Desafio }) {
         <Editor ref={editor} inicial={partida} linguagem={d.tipo} rotulo={`Editor de ${d.tipo === 'sql' ? 'SQL' : 'C#'}`} aoRodar={rodar}
           aoMudar={(t) => { pendente.current = t; clearTimeout(relogio.current); relogio.current = window.setTimeout(guardar, 500); }} />
         <div className="barra">
-          <button className="botao" onClick={rodar} disabled={rodando}>{rodando ? (baixando ? 'Esperando o corretor…' : 'Corrigindo…') : 'Corrigir meu código'}</button>
+          <button className="botao" onClick={rodar} disabled={rodando}>{rodando ? (baixando ? 'Esperando o corretor…' : 'Corrigindo…') : 'Corrigir'}</button>
           {confirmar
-            ? <span className="linha">Apagar o que escreveu? <button className="botao claro" onClick={() => { editor.current!.trocar(inicial); setConfirmar(false); }}>Apagar</button><button className="botao claro" onClick={() => setConfirmar(false)}>Manter</button></span>
-            : <button className="botao claro" onClick={() => setConfirmar(true)}>Recomeçar</button>}
+            ? <span className="linha">Apagar o que escreveu? <button className="como-link" onClick={() => { editor.current!.trocar(inicial); setConfirmar(false); }}>Apagar</button><button className="como-link" onClick={() => setConfirmar(false)}>Manter</button></span>
+            : <button className="como-link" onClick={() => setConfirmar(true)}>Recomeçar</button>}
           <span className="ajuda-barra" role="status">
-            {baixando ? <>Preparando o C# no navegador <progress max={1} value={corretor.parte} aria-label="Preparando o corretor" /></> : corretor.tipo === 'falha' && d.tipo === 'csharp' ? 'O corretor não carregou. Corrigir tenta de novo.' : 'Ctrl + Enter também corrige'}
+            {baixando ? <>Preparando o C# <progress max={1} value={corretor.parte} aria-label="Preparando o corretor" /></> : corretor.tipo === 'falha' && d.tipo === 'csharp' ? 'O corretor não carregou. Corrigir tenta de novo.' : 'Ctrl + Enter'}
           </span>
         </div>
         <div className="painel" ref={painel} aria-live="polite" aria-busy={rodando}>
@@ -127,14 +128,14 @@ function Bancada({ d }: { d: Desafio }) {
           {d.tipo === 'sql' && rSql && <ResultadoConsulta d={d} r={rSql.r} />}
           {(rCs?.r.fase === 'testes' || rSql?.r.fase === 'testes') && (
             <div className="depois">
-              {desafioDe(p, d.id).resolvidoEm && <p><strong>Para pensar:</strong> {d.reflexao}</p>}
+              {meu.resolvidoEm && <p>{d.reflexao}</p>}
               <div className="linha">
-                <Copiar texto={promptRevisao(d, (rCs ?? rSql)!.codigo)}>Copiar para revisar com a IA</Copiar>
-                {meu.resolvidoEm && proximo && <Link className="botao claro" to={`/desafios/${proximo.id}`}>Próximo: {proximo.titulo}</Link>}
+                {meu.resolvidoEm && proximo && <Link className="botao" to={`/desafios/${proximo.id}`}>Próximo desafio</Link>}
+                <Copiar texto={promptRevisao(d, (rCs ?? rSql)!.codigo)}>Copiar para a IA revisar</Copiar>
               </div>
             </div>
           )}
-          {!rCs && !rSql && <p className="dica-leve">{meu.melhor > 0 ? `Sua melhor nota aqui é ${meu.melhor}.` : 'A correção aparece aqui, com os testes, a medição de tempo e comentários sobre o código.'}</p>}
+          {!rCs && !rSql && meu.melhor > 0 && <p className="leve">Sua melhor nota: {meu.melhor}</p>}
         </div>
       </div>
     </div>
@@ -144,11 +145,10 @@ function Bancada({ d }: { d: Desafio }) {
 function Dicas({ d, abertas }: { d: Desafio; abertas: number }) {
   return (
     <section className="dicas">
-      <h2>Dicas</h2>
       {abertas > 0 && <ol>{d.dicas.slice(0, abertas).map((x) => <li key={x}>{x}</li>)}</ol>}
       {abertas < 3
-        ? <button className="botao claro" onClick={() => salvarDesafio(d.id, { dicas: abertas + 1 })}>{abertas === 0 ? 'Abrir a primeira dica' : `Abrir a dica ${abertas + 1} de 3`}</button>
-        : <p className="dica-leve">Essas são todas. Ainda travado? <Link to="/usar-ia">Peça ajuda em degraus</Link>.</p>}
+        ? <button className="como-link" onClick={() => salvarDesafio(d.id, { dicas: abertas + 1 })}>{abertas === 0 ? 'Ver uma dica' : 'Ver outra dica'}</button>
+        : <Link to="/usar-ia">Ainda travado? Peça ajuda à IA</Link>}
     </section>
   );
 }
@@ -158,7 +158,7 @@ function VerTabela({ t, legenda }: { t: Tabela; legenda: string }) {
     <div className="rolagem" tabIndex={0} role="region" aria-label={legenda}>
       <table><caption>{legenda}</caption><thead><tr>{t.colunas.map((c, i) => <th key={i}>{c}</th>)}</tr></thead>
         <tbody>{t.linhas.slice(0, 50).map((l, i) => <tr key={i}>{l.map((v, j) => <td key={j} data-num={typeof v === 'number' || undefined}>{v === null ? <em>NULL</em> : v}</td>)}</tr>)}</tbody></table>
-      {t.linhas.length > 50 && <p className="dica-leve">Mostrando 50 de {t.linhas.length} linhas.</p>}
+      {t.linhas.length > 50 && <p className="leve">Mostrando 50 de {t.linhas.length} linhas.</p>}
     </div>
   );
 }
@@ -169,25 +169,24 @@ function BancoDeDados({ d }: { d: DesafioSql }) {
   useEffect(() => { let vivo = true; tabelas().then((x) => vivo && setT(x), () => vivo && setFalhou(true)); return () => { vivo = false; }; }, []);
   return (
     <>
-      <p><strong>Colunas esperadas:</strong> {d.colunas.join(', ')}. O nome pode ser outro, a ordem não.</p>
-      <h2>Tabelas</h2>
+      <p>Devolva nesta ordem: {d.colunas.join(', ')}.</p>
       {falhou && <p>O banco não carregou. Recarregue a página para tentar de novo.</p>}
-      {t && Object.entries(t).map(([nome, x]) => <details key={nome} className="tabela" open={nome === 'Funcionarios'}><summary>{nome} <span>{x.linhas.length} linhas</span></summary><VerTabela t={x} legenda={`Dados de ${nome}`} /></details>)}
-      <p className="dica-leve">O banco daqui é SQLite. Quase tudo funciona igual no SQL Server, mas para limitar linhas use LIMIT no lugar de TOP.</p>
+      {t && Object.entries(t).map(([nome, x]) => <details key={nome} className="mais" open={nome === 'Funcionarios'}><summary>{nome} <span>{x.linhas.length} linhas</span></summary><VerTabela t={x} legenda={`Dados de ${nome}`} /></details>)}
+      <p className="leve">O banco é SQLite: use LIMIT no lugar de TOP.</p>
     </>
   );
 }
 
 function ResultadoConsulta({ d, r }: { d: DesafioSql; r: ResultadoSql }) {
-  if (r.fase === 'erro') return <div className="veredito ruim"><h2>A consulta não rodou</h2><p>{r.mensagem}</p></div>;
+  if (r.fase === 'erro') return <div className="veredito"><h2>A consulta não rodou</h2><p>{r.mensagem}</p></div>;
   const certo = r.visivel && r.oculto;
   return (
     <>
-      <div className={`veredito ${certo ? 'bom' : 'ruim'}`}>
+      <div className="veredito" data-bom={certo || undefined}>
         <h2>{certo ? 'Consulta certa' : r.visivel ? 'Certo aqui, errado com outros dados' : 'Ainda não'}</h2>
-        <p>{certo ? 'O resultado bate com os dados da tela e com um segundo banco, que você não vê.' : r.visivel ? `Em um segundo banco, o resultado não bateu. ${r.motivo} Pense em empates, valores nulos e grupos vazios.` : r.motivo}</p>
+        <p>{certo ? 'Também passou em um segundo banco, com outros dados.' : r.visivel ? `Em um segundo banco, o resultado não bateu. ${r.motivo} Pense em empates, valores nulos e grupos vazios.` : r.motivo}</p>
       </div>
-      {r.avisos.map((a) => <p key={a} className="aviso">{a}</p>)}
+      {r.avisos.map((a) => <p key={a}>{a}</p>)}
       <div className="lado-a-lado"><VerTabela t={r.obtido} legenda="Sua consulta" />{!r.visivel && <VerTabela t={r.esperado} legenda={d.ordemImporta ? 'Esperado, nesta ordem' : 'Esperado, em qualquer ordem'} />}</div>
     </>
   );
@@ -195,66 +194,48 @@ function ResultadoConsulta({ d, r }: { d: DesafioSql; r: ResultadoSql }) {
 
 function ResultadoCs({ d, r, irPara }: { d: DesafioCSharp; r: Resultado; irPara: (l: number, c?: number) => void }) {
   if (r.fase === 'compilacao') return (
-    <div className="veredito ruim">
+    <div className="veredito">
       <h2>O código não compilou</h2>
       <ul className="erros">{r.erros.map((e, i) => <li key={i}><button className="como-link" onClick={() => irPara(e.linha, e.coluna)}>Linha {e.linha}</button> {e.dica ?? e.mensagem} <small lang="en">{e.codigo}: {e.mensagem}</small></li>)}</ul>
     </div>
   );
-  if (r.fase !== 'testes') return <div className="veredito ruim"><h2>{r.fase === 'tempo' ? 'Demorou demais' : r.fase === 'assinatura' ? 'Não achei seu método' : 'O corretor falhou'}</h2><p>{r.mensagem}</p></div>;
+  if (r.fase !== 'testes') return <div className="veredito"><h2>{r.fase === 'tempo' ? 'Demorou demais' : r.fase === 'assinatura' ? 'Não achei seu método' : 'O corretor falhou'}</h2><p>{r.mensagem}</p></div>;
 
   const nota = calcularNota(d, r);
   const passou = r.certos === r.total;
-  const primeiraFalha = r.casos.findIndex((c) => !c.ok);
+  const falha = r.casos.findIndex((c) => !c.ok);
+  const lento = passou && r.escala && nota.eficiencia < 25;
   return (
     <>
-      <div className={`veredito ${passou ? 'bom' : 'ruim'}`}>
-        <p className="nota"><strong>{nota.total}</strong> de 100</p>
-        <div>
-          <h2>{passou ? (nota.total === 100 ? 'Pode entregar' : 'Funciona, e dá para melhorar') : `${r.certos} de ${r.total} testes passaram`}</h2>
-          <dl className="partes">
-            <div><dt>Testes</dt><dd>{nota.resultado} de 60</dd></div>
-            <div><dt>Eficiência</dt><dd>{passou ? `${nota.eficiencia} de 25` : 'depois dos testes'}</dd></div>
-            <div><dt>Clareza</dt><dd>{passou ? `${nota.clareza} de 15` : 'depois dos testes'}</dd></div>
-          </dl>
-        </div>
+      <div className="veredito" data-bom={passou || undefined}>
+        <h2>{!passou ? `${r.certos} de ${r.total} testes passaram` : nota.total === 100 ? 'Tudo certo' : 'Funciona, dá para melhorar'}</h2>
+        <p>Nota {nota.total}</p>
       </div>
 
-      {passou && d.escala && (
-        <section className="medida">
-          <h3>Como o tempo cresce</h3>
-          {r.escala ? <><p>Medimos seu código com entradas cada vez maiores. Ele {NOME_CLASSE[r.escala.classe]}. {nota.eficiencia === 25 ? 'Está dentro da meta.' : 'A meta pede menos: procure o que está sendo repetido.'}</p><Barras pontos={r.escala.pontos} /></>
-            : <p>Não deu para medir com segurança desta vez. Corrija de novo para repetir a medição.</p>}
-        </section>
-      )}
+      {/* Um problema por vez: o primeiro teste que falhou vem antes de qualquer outra observação. */}
+      {falha >= 0 && <Caso d={d} c={r.casos[falha]} />}
+      {lento && <p>Seu código {NOME_CLASSE[r.escala!.classe]}. A meta é menos: procure o que está sendo repetido.</p>}
+      {passou && r.revisao.length > 0 && <ul className="revisao">{r.revisao.slice(0, 3).map((n, i) => <li key={i}><button className="como-link" onClick={() => irPara(n.linha)}>Linha {n.linha}</button> {n.texto}</li>)}</ul>}
 
-      {r.revisao.length > 0 && (
-        <section className="revisao">
-          <h3>Comentários no código</h3>
-          <ul>{r.revisao.map((n, i) => <li key={i}><button className="como-link" onClick={() => irPara(n.linha)}>Linha {n.linha}</button> {n.texto}</li>)}</ul>
-          <p className="dica-leve">São sugestões automáticas. Se você tem um bom motivo, mantenha como está.</p>
-        </section>
-      )}
-
-      <section>
-        <h3>Testes</h3>
-        {r.casos.map((c, i) => <Caso key={i} d={d} c={c} n={i + 1} oculto={i >= d.visiveis} aberto={i === primeiraFalha} />)}
-      </section>
+      <details className="mais"><summary>Ver detalhes</summary>
+        {passou && <p>Testes {nota.resultado} de 60. Eficiência {nota.eficiencia} de 25. Clareza {nota.clareza} de 15.</p>}
+        {passou && r.escala && <><p>Tempo medido: {NOME_CLASSE[r.escala.classe]}.</p><Barras pontos={r.escala.pontos} /></>}
+        {passou && d.escala && !r.escala && <p>Não deu para medir o tempo desta vez.</p>}
+        <ol className="testes">{r.casos.map((c, i) => <li key={i}><strong>{c.ok ? 'Passou' : 'Falhou'}</strong><Caso d={d} c={c} /></li>)}</ol>
+      </details>
     </>
   );
 }
 
-function Caso({ d, c, n, oculto, aberto }: { d: DesafioCSharp; c: CasoRodado; n: number; oculto: boolean; aberto: boolean }) {
+function Caso({ d, c }: { d: DesafioCSharp; c: CasoRodado }) {
   return (
-    <details className="caso" data-ok={c.ok} open={aberto}>
-      <summary><b>{c.ok ? 'Passou' : 'Falhou'}</b> Teste {n}{oculto && ', fora dos exemplos'}</summary>
-      <dl className="exemplo">
-        <dt>Entrada</dt><dd>{entrada(d, c)}</dd>
-        <dt>Esperado</dt><dd>{mostrar(c.esperado)}</dd>
-        {c.obtido !== undefined && <><dt>Seu resultado</dt><dd>{mostrar(c.obtido)}</dd></>}
-        {c.erro && <><dt>Erro</dt><dd>{c.erro}</dd></>}
-        {c.saida && <><dt>Console</dt><dd>{c.saida}</dd></>}
-      </dl>
-    </details>
+    <dl className="exemplo">
+      <dt>Entrada</dt><dd>{entrada(d, c)}</dd>
+      <dt>Esperado</dt><dd>{mostrar(c.esperado)}</dd>
+      {!c.ok && c.obtido !== undefined && <><dt>Seu código</dt><dd>{mostrar(c.obtido)}</dd></>}
+      {c.erro && <><dt>Erro</dt><dd>{c.erro}</dd></>}
+      {c.saida && <><dt>Console</dt><dd>{c.saida}</dd></>}
+    </dl>
   );
 }
 

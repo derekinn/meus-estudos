@@ -6,8 +6,8 @@ import { desafiosSql } from './desafios-sql.ts';
 import type { Area, Desafio, Tema } from './tipos.ts';
 
 export const areas: Area[] = [linguagem, dados, web, testes, design, entrega];
-export const temas: (Tema & { area: Area; km: number })[] = areas.flatMap((area, a) =>
-  area.temas.map((t, i) => ({ ...t, area, km: a * 4 + i + 1 })),
+export const temas: (Tema & { area: Area })[] = areas.flatMap((area) =>
+  area.temas.map((t) => ({ ...t, area })),
 );
 export const temaPorId = new Map(temas.map((t) => [t.id, t]));
 

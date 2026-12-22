@@ -2,7 +2,7 @@ import type { Area } from './tipos.ts';
 import { artigo, docs, livro, video } from './fontes.ts';
 
 export const web: Area = {
-  id: 'web', nome: 'ASP.NET Core', cor: 'marrom',
+  id: 'web', nome: 'ASP.NET Core',
   temas: [
     {
       id: 'di', nome: 'Injeção de dependência',
@@ -144,7 +144,7 @@ app.MapPost("/listas", async (NovaLista dados, AppDbContext db) =>
 };
 
 export const testes: Area = {
-  id: 'testes', nome: 'Testes e depuração', cor: 'amarelo',
+  id: 'testes', nome: 'Testes e depuração',
   temas: [
     {
       id: 'unit', nome: 'Testes unitários',

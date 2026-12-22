@@ -2,7 +2,7 @@ import type { Area } from './tipos.ts';
 import { artigo, docs, livro, video } from './fontes.ts';
 
 export const design: Area = {
-  id: 'design', nome: 'Design de código', cor: 'laranja',
+  id: 'design', nome: 'Design de código',
   temas: [
     {
       id: 'solid', nome: 'SOLID na prática',
@@ -155,7 +155,7 @@ Consequência: o formulário precisa gerar e guardar uma chave.`, linguagem: 'sh
 };
 
 export const entrega: Area = {
-  id: 'entrega', nome: 'Entrega', cor: 'cinza',
+  id: 'entrega', nome: 'Entrega',
   temas: [
     {
       id: 'git', nome: 'Git e pull request',

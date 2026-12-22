@@ -24,7 +24,7 @@ const tema = EditorView.theme({
   '&.cm-focused': { outline: 'none' },
   '&.cm-focused > .cm-scroller > .cm-selectionLayer .cm-selectionBackground, .cm-selectionBackground': { backgroundColor: 'var(--c-sel)' },
   '.cm-tooltip': { backgroundColor: 'var(--papel)', color: 'var(--tinta)', border: '1px solid var(--traco)' },
-  '.cm-tooltip-autocomplete ul li[aria-selected]': { backgroundColor: 'var(--verde)', color: '#fff' },
+  '.cm-tooltip-autocomplete ul li[aria-selected]': { backgroundColor: 'var(--verde)', color: 'var(--sobre)' },
 });
 
 export interface ControleEditor { irPara: (linha: number, coluna?: number) => void; texto: () => string; trocar: (texto: string) => void }

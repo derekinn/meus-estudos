@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { areas, temas } from '../dados/index.ts';
 import { registrarSimulado, useProgresso } from '../lib/progresso.ts';
-import { embaralhar, LinkTema, Questao } from '../ui/Partes.tsx';
+import { embaralhar, Questao } from '../ui/Partes.tsx';
 
 type Item = { q: (typeof temas)[number]['quiz'][number]; tema: (typeof temas)[number] };
 
@@ -24,17 +24,17 @@ export function Simulado() {
   if (!prova) {
     const ultimos = p.simulados.slice(-5).reverse();
     return (
-      <div className="centro pagina estreita">
+      <div className="coluna">
         <title>Simulado | Meus Estudos</title>
         <h1>Simulado</h1>
-        <p className="lide">Perguntas de vários temas misturados, como em uma entrevista. No fim, você vê o que precisa reler.</p>
+        <p className="lide">Perguntas de temas misturados, como em uma entrevista.</p>
         <form className="montar" onSubmit={(e) => { e.preventDefault(); comecar(); }}>
-          <fieldset><legend>Áreas</legend>{areas.map((a) => <label key={a.id}><input type="checkbox" checked={quais.includes(a.id)} onChange={(e) => setQuais(e.target.checked ? [...quais, a.id] : quais.filter((x) => x !== a.id))} />{a.nome}</label>)}</fieldset>
-          <fieldset><legend>Quantidade</legend>{[10, 20, 40].map((n) => <label key={n}><input type="radio" name="quantas" checked={quantas === n} onChange={() => setQuantas(n)} />{n} perguntas</label>)}</fieldset>
-          <button className="botao" disabled={!quais.length}>Começar simulado</button>
+          <div className="escolha" role="group" aria-label="Quantidade de perguntas">{[10, 20, 40].map((n) => <button key={n} type="button" aria-pressed={quantas === n} onClick={() => setQuantas(n)}>{n} perguntas</button>)}</div>
+          <details className="mais"><summary>Escolher áreas</summary><fieldset><legend className="visualmente-oculto">Áreas</legend>{areas.map((a) => <label key={a.id}><input type="checkbox" checked={quais.includes(a.id)} onChange={(e) => setQuais(e.target.checked ? [...quais, a.id] : quais.filter((x) => x !== a.id))} />{a.nome}</label>)}</fieldset></details>
+          <button className="botao" disabled={!quais.length}>Começar</button>
           {!quais.length && <p>Marque pelo menos uma área.</p>}
         </form>
-        {ultimos.length > 0 && <><h2>Últimos resultados</h2><ul className="lista-simples">{ultimos.map((s, i) => <li key={i}><strong>{s.acertos} de {s.total}</strong><span>{s.em.split('-').reverse().join('/')}</span></li>)}</ul></>}
+        {ultimos.length > 0 && <><h2>Últimos resultados</h2><ul className="linhas simples">{ultimos.map((r, i) => <li key={i}><span>{r.acertos} de {r.total}</span><small>{r.em.split('-').reverse().join('/')}</small></li>)}</ul></>}
       </div>
     );
   }
@@ -43,12 +43,12 @@ export function Simulado() {
     const acertos = respostas.filter(Boolean).length;
     const reler = [...new Map(prova.filter((_, i) => !respostas[i]).map((x) => [x.tema.id, x.tema])).values()];
     return (
-      <div className="centro pagina estreita">
+      <div className="coluna">
         <title>Resultado do simulado | Meus Estudos</title>
         <h1>{acertos} de {prova.length}</h1>
-        <p className="lide">{acertos === prova.length ? 'Tudo certo. Tente uma prova maior ou com outras áreas.' : 'Releia estes temas antes do próximo simulado:'}</p>
-        <ul className="reler">{reler.map((t) => <li key={t.id}><LinkTema id={t.id} nome={t.nome} /> <span>{t.area.nome}</span></li>)}</ul>
-        <div className="linha"><button className="botao" onClick={comecar}>Fazer outro igual</button><button className="botao claro" onClick={() => setProva(null)}>Mudar as áreas</button></div>
+        <p className="lide">{acertos === prova.length ? 'Tudo certo.' : 'Vale reler estes temas:'}</p>
+        <ul className="linhas">{reler.map((t) => <li key={t.id}><Link to={`/trilha/${t.id}`}><span>{t.nome}</span></Link></li>)}</ul>
+        <div className="linha"><button className="botao" onClick={comecar}>Fazer outro</button><button className="como-link" onClick={() => setProva(null)}>Mudar opções</button></div>
       </div>
     );
   }
@@ -56,10 +56,10 @@ export function Simulado() {
   const { q, tema } = prova[atual];
   const respondeu = respostas.length > atual;
   return (
-    <div className="centro pagina estreita">
+    <div className="coluna">
       <title>Simulado em andamento | Meus Estudos</title>
       <h1 className="visualmente-oculto">Simulado</h1>
-      <progress className="andamento" max={prova.length} value={respostas.length} aria-label="Andamento do simulado" />
+      <progress max={prova.length} value={respostas.length} aria-label="Andamento do simulado" />
       <Questao key={atual} q={q} numero={atual + 1} total={prova.length} extra={<p><Link to={`/trilha/${tema.id}`} target="_blank">Abrir o tema {tema.nome}</Link></p>}
         aoResponder={(certo) => {
           const novas = [...respostas, certo];
@@ -67,8 +67,8 @@ export function Simulado() {
           if (novas.length === prova.length) registrarSimulado(novas.filter(Boolean).length, prova.length);
         }} />
       <div className="linha">
-        {respondeu && <button className="botao" autoFocus onClick={() => setAtual(atual + 1)}>{atual + 1 === prova.length ? 'Ver o resultado' : 'Próxima pergunta'}</button>}
-        <button className="botao claro" onClick={() => setProva(null)}>Sair</button>
+        {respondeu && <button className="botao" autoFocus onClick={() => setAtual(atual + 1)}>{atual + 1 === prova.length ? 'Ver resultado' : 'Próxima'}</button>}
+        <button className="como-link" onClick={() => setProva(null)}>Sair</button>
       </div>
     </div>
   );

@@ -1,17 +1,10 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react';
-import { Link } from 'react-router-dom';
 import type { Fonte, Pergunta } from '../dados/tipos.ts';
 import type { ProgressoTema } from '../lib/progresso.ts';
 
-export const NIVEIS = ['Não comecei', 'Estudei', 'Pratiquei', 'Explico sem ajuda'] as const;
-
-/** O selo mostra o nível pela quantidade de faixas preenchidas, e não só pela cor. */
-export function Nivel({ nivel }: { nivel: ProgressoTema['nivel'] }) {
-  return <span className="nivel" data-n={nivel}><span aria-hidden="true"><i /><i /><i /></span>{NIVEIS[nivel]}</span>;
-}
-
-export function Dificuldade({ nivel }: { nivel: 'facil' | 'medio' }) {
-  return <span className={`dificuldade ${nivel}`}>{nivel === 'facil' ? 'Fácil' : 'Médio'}</span>;
+/** Só aparece quando há algo a dizer. Tema não começado fica sem marca. */
+export function Situacao({ nivel }: { nivel: ProgressoTema['nivel'] }) {
+  return nivel === 0 ? null : <span className="situacao" data-feito={nivel === 3 || undefined}>{nivel === 3 ? 'Concluído' : 'Em andamento'}</span>;
 }
 
 export function Copiar({ texto, children = 'Copiar' }: { texto: string; children?: ReactNode }) {
@@ -45,16 +38,14 @@ export function Codigo({ texto, linguagem = 'csharp' }: { texto: string; linguag
   return <pre className="codigo" tabIndex={0}><code>{partes}</code></pre>;
 }
 
-const TIPOS = { docs: 'Documentação', video: 'Vídeo', artigo: 'Artigo', livro: 'Livro ou guia' } as const;
-export const idDoVideo = (url: string) => /[?&]v=([\w-]{11})/.exec(url)?.[1];
+const TIPOS = { docs: 'documentação', video: 'vídeo', artigo: 'artigo', livro: 'livro ou guia' } as const;
 
 export function ItemFonte({ f }: { f: Fonte }) {
   return (
-    <a className="fonte" href={f.url} target="_blank" rel="noreferrer">
-      <strong lang={f.idioma === 'en' ? 'en' : undefined}>{f.titulo}</strong>
-      <span>{f.autor}</span>
-      <small>{TIPOS[f.tipo]}{f.idioma === 'en' ? ' em inglês' : ''}</small>
-    </a>
+    <li className="fonte">
+      <a href={f.url} target="_blank" rel="noreferrer" lang={f.idioma === 'en' ? 'en' : undefined}>{f.titulo}</a>
+      <span>{f.autor}, {TIPOS[f.tipo]}{f.idioma === 'en' ? ' em inglês' : ''}</span>
+    </li>
   );
 }
 
@@ -83,7 +74,7 @@ export function Questao({ q, numero, total, aoResponder, extra }: { q: Pergunta;
   const respondeu = escolha !== null;
   return (
     <fieldset className="questao">
-      <legend><span>Pergunta {numero} de {total}</span>{q.p}</legend>
+      <legend><span>{numero} de {total}</span>{q.p}</legend>
       <div className="opcoes">
         {ordem.map((i) => (
           <button key={i} disabled={respondeu} data-estado={!respondeu ? undefined : i === q.c ? 'certa' : i === escolha ? 'errada' : 'outra'}
@@ -95,8 +86,4 @@ export function Questao({ q, numero, total, aoResponder, extra }: { q: Pergunta;
       <div aria-live="polite">{respondeu && <div className="explica"><p><strong>{escolha === q.c ? 'Isso.' : 'Não é essa.'}</strong> {q.e}</p>{extra}</div>}</div>
     </fieldset>
   );
-}
-
-export function LinkTema({ id, nome }: { id: string; nome: string }) {
-  return <Link to={`/trilha/${id}`}>{nome}</Link>;
 }

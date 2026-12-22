@@ -1,7 +1,6 @@
 import '@fontsource/overpass/400.css';
 import '@fontsource/overpass/600.css';
 import '@fontsource/overpass/700.css';
-import '@fontsource/overpass/800.css';
 import '@fontsource/overpass-mono/400.css';
 import '@fontsource/overpass-mono/600.css';
 import './estilo.css';
@@ -29,7 +28,7 @@ const rotas = createBrowserRouter([
       { path: '/trilha', element: <Trilha /> },
       { path: '/trilha/:id', element: <PaginaTema /> },
       { path: '/desafios', element: <Desafios /> },
-      { path: '/desafios/:id', element: <Suspense fallback={<p className="centro carregando">Abrindo o editor…</p>}><PaginaDesafio /></Suspense> },
+      { path: '/desafios/:id', element: <Suspense fallback={<p className="carregando">Abrindo o editor…</p>}><PaginaDesafio /></Suspense> },
       { path: '/simulado', element: <Simulado /> },
       { path: '/fontes', element: <Fontes /> },
       { path: '/usar-ia', element: <UsarIa /> },

@@ -78,6 +78,5 @@ export interface Tema {
 export interface Area {
   id: string;
   nome: string;
-  cor: string;
   temas: Tema[];
 }

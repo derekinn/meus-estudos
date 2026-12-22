@@ -2,7 +2,7 @@ import type { Area } from './tipos.ts';
 import { artigo, docs, livro, video } from './fontes.ts';
 
 export const linguagem: Area = {
-  id: 'csharp', nome: 'Linguagem C#', cor: 'verde',
+  id: 'csharp', nome: 'Linguagem C#',
   temas: [
     {
       id: 'colecoes', nome: 'Coleções',
@@ -155,7 +155,7 @@ var tamanho = apelido?.Length ?? 0;       // só acessa se existir` },
 };
 
 export const dados: Area = {
-  id: 'dados', nome: 'SQL e EF Core', cor: 'azul',
+  id: 'dados', nome: 'SQL e EF Core',
   temas: [
     {
       id: 'consultas', nome: 'Consultas SQL',

@@ -6,7 +6,7 @@ Trilha de C# e .NET, de júnior a pleno, com correção de código no próprio n
 
 ## O que tem
 
-- **Trilha** com 24 temas em 6 áreas: explicação, código, armadilha comum, 4 perguntas, prática e fontes.
+- **Trilha** com 24 temas em 6 áreas. Cada tema tem quatro etapas: ler, responder, praticar e explicar.
 - **52 desafios**, 23 fáceis e 29 médios: 40 de C# e 12 de SQL. Boa parte se baseia em problemas do LeetCode, com enunciado reescrito em português e link para o original.
 - **Correção automática**: compila o C#, roda os testes, estima como o tempo cresce e comenta o código.
 - **Simulado**, **revisão espaçada** (3, 7, 21 e 60 dias) e **progresso** salvo no navegador, com exportação.
@@ -45,3 +45,7 @@ npm run conferir:links    # confere se vídeos, artigos e problemas ainda existe
 1. Inclua o desafio em `src/dados/desafios-csharp.ts`, com pelo menos um caso além dos visíveis.
 2. Crie `runner-testes/solucoes/<id>.cs`.
 3. Rode `npm run testar`.
+
+## Visual
+
+Uma cor, uma coluna e uma ação principal por tela. A primeira versão, com tema de estrada, está no ramo `versao-estrada`.
