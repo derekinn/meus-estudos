@@ -2,7 +2,7 @@
 
 Trilha de C# e .NET, de júnior a pleno, com correção de código no próprio navegador.
 
-**Site:** https://meus-estudos.vercel.app
+**Site:** https://meus-estudos-one.vercel.app
 
 ## O que tem
 
