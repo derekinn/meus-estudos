@@ -60,7 +60,7 @@ public static class Escalas
             {
                 var ms = Tempo(gerar, tipo, m, n);
                 pontos.Add((n, ms));
-                if (ms > 120 || total.ElapsedMilliseconds > 900) break;
+                if (ms > 120 || total.ElapsedMilliseconds > 1500) break;
             }
         }
         catch { return null; }
@@ -71,7 +71,7 @@ public static class Escalas
         var expoente = Math.Log2(Math.Max(uso[^1].Ms, 1e-6) / Math.Max(uso[0].Ms, 1e-6)) / (uso.Count - 1);
         // Percorrer 30 mil itens leva bem mais que isto no navegador. Se foi mais rápido, o método
         // não percorre a entrada, e a variação medida é só imprecisão do relógio (0,1 ms no worker).
-        if (uso[^1].N >= 30_000 && uso[^1].Ms < 0.03) expoente = 0;
+        if (uso[^1].N >= 30_000 && uso[^1].Ms < 0.06) expoente = 0;
         var lista = new JsonArray();
         foreach (var (n, ms) in pontos)
             lista.Add((JsonNode)new JsonObject { ["n"] = n, ["ms"] = Math.Round(ms, 4) });
@@ -83,23 +83,28 @@ public static class Escalas
         };
     }
 
+    /// <summary>
+    /// Tempo médio de uma chamada. Prepara um lote de entradas antes de ligar o relógio, porque
+    /// ligar e desligar a cada chamada rápida mede mais a imprecisão do relógio do que o código.
+    /// </summary>
     private static double Tempo(Func<int, object[]> gerar, Type tipo, MethodInfo m, int n)
     {
+        var lote = Math.Clamp(120_000 / n, 2, 300);
         var melhor = double.MaxValue;
         for (var rodada = 0; rodada < 2; rodada++)
         {
-            var repeticoes = 0;
+            var chamadas = Enumerable.Range(0, lote).Select(_ => (Alvo: Activator.CreateInstance(tipo), Args: gerar(n))).ToArray();
             var relogio = new Stopwatch();
-            while (relogio.Elapsed.TotalMilliseconds < 6 && repeticoes < 400)
+            var feitas = 0;
+            relogio.Start();
+            foreach (var (alvo, args) in chamadas)
             {
-                var args = gerar(n);
-                var alvo = Activator.CreateInstance(tipo);
-                relogio.Start();
                 m.Invoke(alvo, args);
-                relogio.Stop();
-                repeticoes++;
+                feitas++;
+                if (relogio.ElapsedMilliseconds > 80) break;
             }
-            melhor = Math.Min(melhor, relogio.Elapsed.TotalMilliseconds / repeticoes);
+            relogio.Stop();
+            melhor = Math.Min(melhor, relogio.Elapsed.TotalMilliseconds / feitas);
             if (melhor > 60) break;
         }
         return melhor;
