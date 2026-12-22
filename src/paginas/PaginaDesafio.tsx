@@ -219,7 +219,7 @@ function ResultadoCs({ d, r, irPara }: { d: DesafioCSharp; r: Resultado; irPara:
 
       <details className="mais"><summary>Ver detalhes</summary>
         {passou && <p>Testes {nota.resultado} de 60. Eficiência {nota.eficiencia} de 25. Clareza {nota.clareza} de 15.</p>}
-        {passou && r.escala && <><p>Tempo medido: {NOME_CLASSE[r.escala.classe]}.</p><Barras pontos={r.escala.pontos} /></>}
+        {passou && r.escala && <><p>Tempo medido: {NOME_CLASSE[r.escala.classe]}.</p>{r.escala.classe !== 'constante' && <Barras pontos={r.escala.pontos} />}</>}
         {passou && d.escala && !r.escala && <p>Não deu para medir o tempo desta vez.</p>}
         <ol className="testes">{r.casos.map((c, i) => <li key={i}><strong>{c.ok ? 'Passou' : 'Falhou'}</strong><Caso d={d} c={c} /></li>)}</ol>
       </details>
