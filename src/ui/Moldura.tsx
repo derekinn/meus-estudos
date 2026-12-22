@@ -36,7 +36,8 @@ export function Moldura() {
           <p>Os enunciados foram reescritos para este site. Os problemas originais são do LeetCode, e os vídeos e artigos são de seus autores.</p>
         </div>
       </footer>
-      <ScrollRestoration />
+      {/* A primeira página aberta tem sempre a chave "default". Sem o caminho, ela herdaria a rolagem de outra. */}
+      <ScrollRestoration getKey={(l) => (l.key === 'default' ? l.pathname : l.key)} />
     </>
   );
 }
