@@ -15,7 +15,7 @@ public static class Escalas
         ["distintos"] = n => [Embaralhado(n)],
         ["distintosAlvoImpossivel"] = n => [Embaralhado(n), -5],
         ["ordenadoAlvoFim"] = n => [Ordenado(n), 2 * n - 1],
-        ["ordenadoAusente"] = n => [Ordenado(n), n + 1],
+        ["ordenadoAusente"] = n => [Ordenado(n), 2 * n + 1],
         ["positivos"] = n => [Aleatorio(n, 1, 100)],
         ["comZeros"] = n => [Aleatorio(n, 0, 3)],
         ["maioria"] = n => [Enumerable.Range(0, n).Select(i => i % 2 == 0 || i == 1 ? 7 : i).ToArray()],
@@ -31,7 +31,6 @@ public static class Escalas
         ["anagramas"] = n => [new string('a', n / 2) + new string('b', n / 2), new string('b', n / 2) + new string('a', n / 2)],
         ["subsequencia"] = n => [new string('a', n / 2), new string('b', n / 2) + new string('a', n / 2)],
         ["intervalos"] = n => [Embaralhado(n).Select(i => new[] { i * 3, i * 3 + 1 }).ToArray()],
-        ["degraus"] = n => [Math.Min(n, 40)],
         ["palavras"] = n => [Enumerable.Range(0, n).Select(i => "p" + Convert.ToString(i, 8)).ToArray()]
     };
 
@@ -56,8 +55,8 @@ public static class Escalas
         var total = Stopwatch.StartNew();
         try
         {
-            Tempo(gerar, tipo, m, 64);
-            for (var n = 250; n <= 64_000; n *= 2)
+            Tempo(gerar, tipo, m, 30);
+            for (var n = 60; n <= 64_000; n *= 2)
             {
                 var ms = Tempo(gerar, tipo, m, n);
                 pontos.Add((n, ms));
@@ -76,7 +75,7 @@ public static class Escalas
         return new JsonObject
         {
             ["expoente"] = Math.Round(expoente, 2),
-            ["classe"] = expoente < 0.45 ? "constante" : expoente < 1.45 ? "linear" : expoente < 2.45 ? "quadratica" : "cubica",
+            ["classe"] = expoente < 0.5 ? "constante" : expoente < 1.45 ? "linear" : expoente < 2.45 ? "quadratica" : "cubica",
             ["pontos"] = lista
         };
     }

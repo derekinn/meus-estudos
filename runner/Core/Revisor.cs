@@ -22,13 +22,15 @@ public static class Revisor
         int Linha(SyntaxNode n) => n.GetLocation().GetLineSpan().StartLinePosition.Line + 1;
         void Nota(SyntaxNode n, string tipo, string texto) => notas.Add((Linha(n), tipo, texto));
         static bool Laco(SyntaxNode n) => n is ForStatementSyntax or ForEachStatementSyntax or WhileStatementSyntax or DoStatementSyntax;
-        static bool EmLaco(SyntaxNode n) => n.Ancestors().TakeWhile(a => a is not MethodDeclarationSyntax).Any(Laco);
+        // A expressão de um foreach (foreach (x in EXPRESSAO)) roda uma vez só, então não conta como "dentro do laço".
+        static bool EmLaco(SyntaxNode n) => n.Ancestors().TakeWhile(a => a is not MethodDeclarationSyntax)
+            .Any(a => Laco(a) && !(a is ForEachStatementSyntax f && f.Expression.FullSpan.Contains(n.Span)));
         string Tipo(ExpressionSyntax e) => modelo.GetTypeInfo(e).Type?.OriginalDefinition.ToDisplayString() ?? "";
 
         foreach (var laco in raiz.DescendantNodes().Where(Laco))
         {
             var fundo = laco.Ancestors().TakeWhile(a => a is not MethodDeclarationSyntax).Count(Laco);
-            if (fundo == 2) Nota(laco, "eficiencia", "São três laços, um dentro do outro. Dá para guardar algo já calculado e evitar o mais interno?");
+            if (fundo == 2) Nota(laco, "eficiencia", "Aqui há três laços, um dentro do outro. O mais interno refaz algum trabalho que você poderia guardar?");
         }
 
         foreach (var c in raiz.DescendantNodes().OfType<InvocationExpressionSyntax>())
