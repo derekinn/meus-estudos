@@ -66,9 +66,10 @@ public static class Escalas
         catch { return null; }
         if (pontos.Count < 3) return null;
 
-        // Só os últimos pontos contam: com entradas pequenas, o custo fixo engana.
-        var uso = pontos.TakeLast(Math.Min(4, pontos.Count)).ToList();
-        var expoente = Math.Log2(Math.Max(uso[^1].Ms, 1e-6) / Math.Max(uso[0].Ms, 1e-6)) / (uso.Count - 1);
+        // Com entradas pequenas, o custo fixo engana. Com poucos pontos, uma medida ruim engana.
+        // Por isso a inclinação sai de uma reta ajustada em até 7 pontos, na escala logarítmica.
+        var uso = pontos.TakeLast(7).ToList();
+        var expoente = Inclinacao(uso.Where(p => p.Ms > 0.0005).ToList());
         // Percorrer 30 mil itens leva bem mais que isto no navegador. Se foi mais rápido, o método
         // não percorre a entrada, e a variação medida é só imprecisão do relógio (0,1 ms no worker).
         if (uso[^1].N >= 30_000 && uso[^1].Ms < 0.06) expoente = 0;
@@ -81,6 +82,16 @@ public static class Escalas
             ["classe"] = expoente < 0.5 ? "constante" : expoente < 1.45 ? "linear" : expoente < 2.45 ? "quadratica" : "cubica",
             ["pontos"] = lista
         };
+    }
+
+    /// <summary>Mínimos quadrados sobre log2(n) e log2(tempo): 1 é linear, 2 é quadrático.</summary>
+    private static double Inclinacao(List<(int N, double Ms)> pontos)
+    {
+        if (pontos.Count < 3) return 0;
+        var x = pontos.Select(p => Math.Log2(p.N)).ToList();
+        var y = pontos.Select(p => Math.Log2(p.Ms)).ToList();
+        var (mx, my) = (x.Average(), y.Average());
+        return x.Zip(y, (a, b) => (a - mx) * (b - my)).Sum() / x.Sum(a => (a - mx) * (a - mx));
     }
 
     /// <summary>
