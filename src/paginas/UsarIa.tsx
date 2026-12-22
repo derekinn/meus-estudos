@@ -8,7 +8,7 @@ export function UsarIa() {
       <h1>Usar IA sem receber tudo pronto</h1>
       <p className="lide">A IA pode ser quem pergunta, dá pista e revisa. O código continua sendo seu.</p>
 
-      <h2>Travou? Suba um degrau por vez</h2>
+      <h2>Travou? Um degrau de ajuda por vez</h2>
       <ol className="degraus">
         {degraus.map((g) => <li key={g.titulo}><h3>{g.titulo}</h3><p>{g.quando}</p>{g.texto && <><blockquote>{g.texto}</blockquote><Copiar texto={g.texto} /></>}</li>)}
       </ol>

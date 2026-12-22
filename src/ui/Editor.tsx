@@ -59,7 +59,10 @@ export function Editor({ inicial, linguagem, rotulo, aoMudar, aoRodar, ref }: {
       }),
     });
     visao.current = v;
-    return () => v.destroy();
+    // A altura das linhas é medida antes de a fonte chegar. Mede de novo quando ela carregar.
+    let vivo = true;
+    Promise.all([document.fonts.load('15px "Overpass Mono"'), document.fonts.load('600 15px "Overpass Mono"')]).then(() => { if (vivo) v.requestMeasure(); }, () => {});
+    return () => { vivo = false; v.destroy(); };
     // O editor nasce uma vez por desafio; a página usa key={id} para recriar.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);

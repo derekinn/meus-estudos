@@ -39,7 +39,7 @@ export function Paisagem() {
       <path d="M0 330Q130 230 270 300T540 290Q650 200 800 285T1090 280Q1230 190 1440 290V620H0Z" fill="var(--m1)" />
       <path d="M0 390Q170 270 350 370T690 372Q860 280 1010 366T1290 340Q1380 310 1440 330V620H0Z" fill="var(--m2)" />
       <path d="M0 440Q210 350 430 425T740 418Q960 350 1150 430T1440 400V620H0Z" fill="var(--m3)" />
-      <path d="M0 500Q260 420 520 460T720 440T960 462Q1210 420 1440 490V620H0Z" fill="var(--m4)" />
+      <path d="M0 500Q260 425 520 446T960 452Q1210 424 1440 490V620H0Z" fill="var(--m4)" />
       <path d="M716 441H728L1010 620H430Z" fill="var(--asfalto)" />
       <path d="M715 441H717L448 620H424ZM727 441H729L1016 620H992Z" fill="var(--faixa-branca)" />
       <path d="M721.4 449h1.4l.5 12h-2.4ZM720.7 470h2.8l1 22h-4.8ZM719 508h6.2l1.6 34h-9.4ZM716.4 566h11.4l2.6 54h-16.6Z" fill="var(--amarelo)" />

@@ -238,7 +238,8 @@ WHERE FuncionarioId = 42 AND Dia >= '20261001';`, linguagem: 'sql' },
 
 // C#: a segunda gravação falha, e você trata
 try { await db.SaveChangesAsync(); }
-catch (DbUpdateException e) when (e.InnerException is SqlException { Number: 2601 or 2627 })
+catch (DbUpdateException e)
+    when (e.InnerException is SqlException { Number: 2601 or 2627 })
 {
     return await db.Listas.SingleAsync(l => l.ChaveEnvio == chave);
 }` },

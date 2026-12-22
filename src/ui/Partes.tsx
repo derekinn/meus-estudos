@@ -65,7 +65,7 @@ export function Video({ id, titulo, autor, idioma }: { id: string; titulo: strin
     <figure className="video">
       {tocando
         ? <iframe src={`https://www.youtube-nocookie.com/embed/${id}?autoplay=1`} title={titulo} allow="autoplay; encrypted-media; picture-in-picture" allowFullScreen />
-        : <button onClick={() => setTocando(true)} aria-label={`Assistir: ${titulo}`}><img src={`https://i.ytimg.com/vi/${id}/hqdefault.jpg`} alt="" loading="lazy" width="480" height="360" /><span aria-hidden="true">Assistir</span></button>}
+        : <button onClick={() => setTocando(true)} aria-label={`Assistir: ${titulo}`}><img src={`https://i.ytimg.com/vi/${id}/hqdefault.jpg`} alt="" loading="lazy" width="480" height="360" onError={(e) => { e.currentTarget.hidden = true; }} /><span aria-hidden="true">Assistir</span></button>}
       <figcaption><strong lang={idioma}>{titulo}</strong><span>{autor}{idioma === 'en' ? ', em inglês' : ''}. <a href={`https://www.youtube.com/watch?v=${id}`} target="_blank" rel="noreferrer">Abrir no YouTube</a></span></figcaption>
     </figure>
   );
