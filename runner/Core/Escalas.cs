@@ -69,6 +69,8 @@ public static class Escalas
         // Só os últimos pontos contam: com entradas pequenas, o custo fixo engana.
         var uso = pontos.TakeLast(Math.Min(4, pontos.Count)).ToList();
         var expoente = Math.Log2(Math.Max(uso[^1].Ms, 1e-6) / Math.Max(uso[0].Ms, 1e-6)) / (uso.Count - 1);
+        // Abaixo disto o relógio mede só ruído: o método praticamente não depende do tamanho.
+        if (uso[^1].Ms < 0.004) expoente = 0;
         var lista = new JsonArray();
         foreach (var (n, ms) in pontos)
             lista.Add((JsonNode)new JsonObject { ["n"] = n, ["ms"] = Math.Round(ms, 4) });

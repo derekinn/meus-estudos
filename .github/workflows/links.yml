@@ -1,0 +1,21 @@
+name: Conferir fontes
+
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: "17 9 1 * *"
+  push:
+    branches: [main]
+    paths: ["src/dados/**", "scripts/conferir-links.ts", ".github/workflows/links.yml"]
+
+permissions:
+  contents: read
+
+jobs:
+  links:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - run: node --experimental-strip-types scripts/conferir-links.ts
